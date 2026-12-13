@@ -1,0 +1,22 @@
+name: Supabase Keepalive
+
+# Supabase pausiert/archiviert Projekte im Free-Tier nach einiger Zeit ohne
+# API-Aktivität. Dieser Job schickt alle 3 Tage eine harmlose, öffentliche
+# Anfrage an die REST-API, damit das Gesangbuch-Projekt als aktiv gilt.
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPA_URL: https://tbrnypembyyfmjtnoeil.supabase.co
+          SUPA_KEY: sb_publishable_uHMfy-ADYJAqIaWTmfKO4A_9pLDDEzS
+        run: |
+          curl -sS -f -o /dev/null -w "Supabase REST API antwortet mit HTTP %{http_code}\n" \
+            -H "apikey: ${SUPA_KEY}" \
+            "${SUPA_URL}/rest/v1/"
